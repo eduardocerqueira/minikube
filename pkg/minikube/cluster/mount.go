@@ -115,7 +115,7 @@ func resolveUID(id string) string {
 	if id == "" {
 		return "0"
 	}
-	return fmt.Sprintf(`$(id -u %s)`, id)
+	return fmt.Sprintf(`$(id -u %s 2>/dev/null || echo 0)`, id)
 }
 
 // returns either a raw GID number, or the subshell to resolve it.
@@ -129,7 +129,7 @@ func resolveGID(id string) string {
 		return "0"
 	}
 	// Because `getent` isn't part of our ISO
-	return fmt.Sprintf(`$(grep ^%s: /etc/group | cut -d: -f3)`, id)
+	return fmt.Sprintf(`$(grep ^%s: /etc/group | cut -d: -f3 | grep . || echo 0)`, id)
 }
 
 // mntCmd returns a mount command based on a config.

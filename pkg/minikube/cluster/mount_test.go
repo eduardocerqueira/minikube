@@ -42,7 +42,7 @@ func TestMntCmd(t *testing.T) {
 			source: "src",
 			target: "target",
 			cfg:    &MountConfig{Type: "9p", UID: "docker", GID: "docker"},
-			want:   "sudo mount -t 9p -o dfltgid=$(grep ^docker: /etc/group | cut -d: -f3),dfltuid=$(id -u docker),trans=tcp src target",
+			want:   "sudo mount -t 9p -o dfltgid=$(grep ^docker: /etc/group | cut -d: -f3 | grep . || echo 0),dfltuid=$(id -u docker 2>/dev/null || echo 0),trans=tcp src target",
 		},
 		{
 			name:   "everything",

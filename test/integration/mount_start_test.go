@@ -51,7 +51,7 @@ func TestMountStart(t *testing.T) {
 		t.Skip("skipping: none driver does not support mount")
 	}
 	if SSHDriver() {
-		t.Skip("skipping: ssh driver does not support mount")
+		t.Skip("skipping: delete and stop fail on ssh driver: https://github.com/kubernetes/minikube/issues/24145 https://github.com/kubernetes/minikube/issues/24094")
 	}
 
 	type validateFunc func(context.Context, *testing.T, string)

@@ -47,7 +47,14 @@ func HostIP(hostInfo *host.Host, clusterName string) (net.IP, error) {
 		if err != nil {
 			return []byte{}, fmt.Errorf("Error getting VM/Host IP address: %w", err)
 		}
-		return net.ParseIP(ip), nil
+		// Return the local address used to reach the ssh host not the host itself
+		// Dialing UDP does not send any packets
+		conn, err := net.Dial("udp", net.JoinHostPort(ip, "22"))
+		if err != nil {
+			return []byte{}, fmt.Errorf("Error getting the local IP address for %s: %w", ip, err)
+		}
+		defer conn.Close()
+		return conn.LocalAddr().(*net.UDPAddr).IP, nil
 	case driver.KVM2:
 		// `host.Driver.GetIP` returns dhcp lease info for a given network(=`virsh net-dhcp-leases minikube-net`)
 		vmIPString, err := hostInfo.Driver.GetIP()
